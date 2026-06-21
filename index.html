@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="小细节提醒箱是一个考研期间使用的本地自我管理工具，用来记录提醒标签、每日打卡、琐事提醒和周总结。">
+  <meta name="theme-color" content="#27645b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="小细节提醒箱">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>小细节提醒箱</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">考研期间的自我管理工具</p>
+        <h1>小细节提醒箱</h1>
+        <p class="header-note">收住每天突然意识到的小细节，也看见今天真正完成了什么。</p>
+      </div>
+      <div class="date-card">
+        <span id="todayLabel">今天</span>
+        <strong id="todayDate">--</strong>
+      </div>
+    </header>
+
+    <nav class="main-nav" aria-label="页面导航">
+      <button class="nav-btn is-active" type="button" data-view="dashboard">首页</button>
+      <button class="nav-btn" type="button" data-view="tags">小标签提醒墙</button>
+      <button class="nav-btn" type="button" data-view="study">考研每日记录</button>
+      <button class="nav-btn" type="button" data-view="tasks">琐事提醒</button>
+      <button class="nav-btn" type="button" data-view="weekly">周总结</button>
+      <button class="nav-btn" type="button" data-view="templates">设计接单模板</button>
+      <button class="nav-btn" type="button" data-view="settings">设置与备份</button>
+    </nav>
+
+    <main>
+      <section class="view is-active" id="view-dashboard" aria-labelledby="dashboardTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="dashboardTitle">首页 Dashboard</h2>
+            <p>先看今天最需要留意的东西，再开始做事。</p>
+          </div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel daily-tag-panel">
+            <div class="panel-head">
+              <h3>今日随机提醒标签</h3>
+              <span class="pill" id="dailyTagMeta">等待抽取</span>
+            </div>
+            <p class="daily-tag-content" id="dailyTagContent">还没有启用状态的小标签。先去“小标签提醒墙”新增一条。</p>
+            <div class="button-row">
+              <button class="primary-btn" type="button" id="ackDailyTagBtn">今天被提醒到了</button>
+              <button class="ghost-btn" type="button" data-go-view="tags">管理标签</button>
+            </div>
+          </article>
+
+          <article class="panel checkin-panel">
+            <div class="panel-head">
+              <h3>今日考研打卡入口</h3>
+              <span class="pill" id="todayStudyStatus">未打卡</span>
+            </div>
+            <p>记录时长、完成内容、心情和效率。不要追求漂亮，真实就有用。</p>
+            <button class="primary-btn full" type="button" id="openTodayStudyBtn">打开今日打卡</button>
+          </article>
+
+          <article class="panel today-task-panel">
+            <div class="panel-head">
+              <h3>今日待办</h3>
+              <button class="text-btn" type="button" data-go-view="tasks">新增琐事</button>
+            </div>
+            <div class="compact-list" id="dashboardTasksList"></div>
+          </article>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span>本周学习天数</span>
+            <strong id="dashWeekStudyDays">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>本周学习总时长</span>
+            <strong id="dashWeekHours">0h</strong>
+          </article>
+          <article class="stat-card">
+            <span>连续打卡天数</span>
+            <strong id="dashStreak">0</strong>
+          </article>
+          <article class="stat-card">
+            <span>本周心情平均分</span>
+            <strong id="dashMoodAvg">--</strong>
+          </article>
+          <article class="stat-card">
+            <span>本周效率平均分</span>
+            <strong id="dashEfficiencyAvg">--</strong>
+          </article>
+        </div>
+      </section>
+
+      <section class="view" id="view-tags" aria-labelledby="tagsTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="tagsTitle">小标签提醒墙</h2>
+            <p>放学习方法、心态提醒、接单经验和设计经验。高重要度会更容易被抽到。</p>
+          </div>
+        </div>
+
+        <div class="two-column">
+          <form class="panel form-panel" id="tagForm">
+            <input type="hidden" id="tagId">
+            <div class="panel-head">
+              <h3 id="tagFormTitle">新增标签</h3>
+              <button class="text-btn" type="button" id="resetTagFormBtn">清空</button>
+            </div>
+
+            <label>
+              内容
+              <textarea id="tagContent" rows="4" placeholder="例如：史论不要只背结论，要能说清楚原因。" required></textarea>
+            </label>
+
+            <div class="form-grid">
+              <label>
+                分类
+                <select id="tagCategory">
+                  <option>学习</option>
+                  <option>设计</option>
+                  <option>接单</option>
+                  <option>心态</option>
+                  <option>生活</option>
+                </select>
+              </label>
+              <label>
+                重要度
+                <select id="tagImportance">
+                  <option>低</option>
+                  <option selected>中</option>
+                  <option>高</option>
+                </select>
+              </label>
+              <label>
+                状态
+                <select id="tagStatus">
+                  <option selected>启用</option>
+                  <option>暂停</option>
+                  <option>收藏</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="button-row">
+              <button class="primary-btn" type="submit">保存标签</button>
+              <button class="ghost-btn" type="button" id="cancelTagEditBtn" hidden>取消编辑</button>
+            </div>
+          </form>
+
+          <section class="panel list-panel">
+            <div class="toolbar">
+              <input type="search" id="tagSearch" placeholder="搜索标签内容">
+              <select id="tagCategoryFilter" aria-label="按分类筛选标签">
+                <option value="全部">全部分类</option>
+                <option>学习</option>
+                <option>设计</option>
+                <option>接单</option>
+                <option>心态</option>
+                <option>生活</option>
+              </select>
+            </div>
+            <div class="card-list" id="tagsList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-study" aria-labelledby="studyTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="studyTitle">考研每日记录</h2>
+            <p>每天一条，记录完成情况和真实状态。按日期保存，重复日期会自动更新。</p>
+          </div>
+        </div>
+
+        <div class="two-column">
+          <form class="panel form-panel" id="studyForm">
+            <div class="panel-head">
+              <h3>每日打卡</h3>
+              <button class="text-btn" type="button" id="loadTodayStudyBtn">回到今天</button>
+            </div>
+
+            <div class="form-grid">
+              <label>
+                日期
+                <input type="date" id="studyDate" required>
+              </label>
+              <label>
+                今日学习时长
+                <input type="number" id="studyHours" min="0" step="0.25" placeholder="例如 6.5">
+              </label>
+              <label>
+                今日心情评分
+                <select id="studyMood">
+                  <option value="">未评分</option>
+                  <option value="1">1 - 很低</option>
+                  <option value="2">2 - 偏低</option>
+                  <option value="3">3 - 一般</option>
+                  <option value="4">4 - 较好</option>
+                  <option value="5">5 - 很好</option>
+                </select>
+              </label>
+              <label>
+                今日效率评分
+                <select id="studyEfficiency">
+                  <option value="">未评分</option>
+                  <option value="1">1 - 很低</option>
+                  <option value="2">2 - 偏低</option>
+                  <option value="3">3 - 一般</option>
+                  <option value="4">4 - 较好</option>
+                  <option value="5">5 - 很好</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              史论完成内容
+              <textarea id="studyHistory" rows="3"></textarea>
+            </label>
+            <label>
+              英语完成内容
+              <textarea id="studyEnglish" rows="3"></textarea>
+            </label>
+            <label>
+              手绘/快题完成内容
+              <textarea id="studySketch" rows="3"></textarea>
+            </label>
+            <label>
+              政治完成内容
+              <textarea id="studyPolitics" rows="3"></textarea>
+            </label>
+            <label>
+              今日最大问题
+              <textarea id="studyIssue" rows="3" placeholder="例如：下午注意力断得很快，英语阅读拖太久。"></textarea>
+            </label>
+            <label>
+              明天最重要的一件事
+              <textarea id="studyTomorrow" rows="2"></textarea>
+            </label>
+            <label>
+              今日一句总结
+              <textarea id="studySummary" rows="2"></textarea>
+            </label>
+
+            <button class="primary-btn full" type="submit">保存今日记录</button>
+          </form>
+
+          <section class="panel list-panel">
+            <div class="panel-head">
+              <h3>最近 7 天记录</h3>
+              <label class="inline-field">
+                查看日期
+                <input type="date" id="studyHistoryDate">
+              </label>
+            </div>
+            <div class="card-list" id="studyRecordsList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-tasks" aria-labelledby="tasksTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="tasksTitle">琐事提醒</h2>
+            <p>只放有截止日期、需要处理的小事。过期未完成会明显标记。</p>
+          </div>
+        </div>
+
+        <div class="two-column">
+          <form class="panel form-panel" id="taskForm">
+            <input type="hidden" id="taskId">
+            <div class="panel-head">
+              <h3 id="taskFormTitle">新增事项</h3>
+              <button class="text-btn" type="button" id="resetTaskFormBtn">清空</button>
+            </div>
+
+            <label>
+              事项内容
+              <textarea id="taskContent" rows="3" required></textarea>
+            </label>
+
+            <div class="form-grid">
+              <label>
+                类型
+                <select id="taskType">
+                  <option>学习</option>
+                  <option>接单</option>
+                  <option>生活</option>
+                  <option>设计</option>
+                  <option>其他</option>
+                </select>
+              </label>
+              <label>
+                截止日期
+                <input type="date" id="taskDueDate" required>
+              </label>
+              <label>
+                优先级
+                <select id="taskPriority">
+                  <option>低</option>
+                  <option selected>中</option>
+                  <option>高</option>
+                </select>
+              </label>
+              <label>
+                状态
+                <select id="taskStatus">
+                  <option selected>未开始</option>
+                  <option>进行中</option>
+                  <option>已完成</option>
+                  <option>暂缓</option>
+                </select>
+              </label>
+            </div>
+
+            <label>
+              备注
+              <textarea id="taskNotes" rows="3"></textarea>
+            </label>
+
+            <div class="button-row">
+              <button class="primary-btn" type="submit">保存事项</button>
+              <button class="ghost-btn" type="button" id="cancelTaskEditBtn" hidden>取消编辑</button>
+            </div>
+          </form>
+
+          <section class="panel list-panel">
+            <div class="toolbar">
+              <select id="taskStatusFilter" aria-label="按状态筛选事项">
+                <option value="全部">全部状态</option>
+                <option>未开始</option>
+                <option>进行中</option>
+                <option>已完成</option>
+                <option>暂缓</option>
+              </select>
+              <select id="taskTypeFilter" aria-label="按类型筛选事项">
+                <option value="全部">全部类型</option>
+                <option>学习</option>
+                <option>接单</option>
+                <option>生活</option>
+                <option>设计</option>
+                <option>其他</option>
+              </select>
+            </div>
+            <div class="card-list" id="tasksList"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-weekly" aria-labelledby="weeklyTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="weeklyTitle">周总结</h2>
+            <p>自动统计只负责把事实摆出来，复盘部分留给你自己写。</p>
+          </div>
+        </div>
+
+        <div class="stats-grid weekly-stats">
+          <article class="stat-card"><span>本周学习天数</span><strong id="weekStudyDays">0</strong></article>
+          <article class="stat-card"><span>本周学习总时长</span><strong id="weekHours">0h</strong></article>
+          <article class="stat-card"><span>本周平均心情</span><strong id="weekMoodAvg">--</strong></article>
+          <article class="stat-card"><span>本周平均效率</span><strong id="weekEfficiencyAvg">--</strong></article>
+          <article class="stat-card"><span>本周完成琐事</span><strong id="weekDoneTasks">0</strong></article>
+          <article class="stat-card"><span>本周未完成琐事</span><strong id="weekOpenTasks">0</strong></article>
+          <article class="stat-card"><span>本周新增标签</span><strong id="weekNewTags">0</strong></article>
+        </div>
+
+        <div class="two-column weekly-columns">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>本周最常出现的问题关键词</h3>
+            </div>
+            <div class="keyword-list" id="weekKeywords">暂无数据</div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3>本周总结文本框</h3>
+              <span class="pill" id="weeklyReviewStatus">未保存</span>
+            </div>
+            <textarea id="weeklyReviewText" rows="10" placeholder="例如：这周最有效的做法、最容易掉链子的时段、下周要保留和调整的安排。"></textarea>
+            <button class="primary-btn" type="button" id="saveWeeklyReviewBtn">保存周总结</button>
+          </section>
+        </div>
+      </section>
+
+      <section class="view" id="view-templates" aria-labelledby="templatesTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="templatesTitle">设计接单需求模板</h2>
+            <p>接需求时先把关键问题问全，减少来回沟通。</p>
+          </div>
+        </div>
+
+        <section class="panel template-panel">
+          <div class="toolbar template-toolbar">
+            <select id="templateSelect" aria-label="选择模板">
+              <option value="logo">LOGO 需求模板</option>
+              <option value="print">印花需求模板</option>
+              <option value="poster">海报需求模板</option>
+              <option value="phone">手机壳需求模板</option>
+              <option value="pptui">PPT/UI 需求模板</option>
+            </select>
+            <button class="primary-btn" type="button" id="copyTemplateBtn">复制模板</button>
+          </div>
+          <textarea id="templateOutput" rows="22"></textarea>
+          <p class="muted" id="templateMessage">可以直接在上面的文本框里改，再复制给客户填写。</p>
+        </section>
+      </section>
+
+      <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+        <div class="section-title">
+          <div>
+            <h2 id="settingsTitle">设置与备份</h2>
+            <p>本地文件不登录、不联网。建议定期导出 JSON 备份。</p>
+          </div>
+        </div>
+
+        <div class="two-column settings-columns">
+          <section class="panel">
+            <div class="panel-head">
+              <h3>当前数据数量</h3>
+            </div>
+            <div class="data-counts">
+              <div><span>提醒标签数量</span><strong id="countTags">0</strong></div>
+              <div><span>考研记录数量</span><strong id="countStudy">0</strong></div>
+              <div><span>琐事数量</span><strong id="countTasks">0</strong></div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h3>备份操作</h3>
+            </div>
+            <div class="backup-actions">
+              <button class="primary-btn" type="button" id="exportDataBtn">导出 JSON 备份</button>
+              <label class="file-btn">
+                导入 JSON 备份
+                <input type="file" id="importDataInput" accept="application/json,.json">
+              </label>
+              <button class="danger-btn" type="button" id="clearDataBtn">清空全部数据</button>
+            </div>
+            <p class="muted" id="backupMessage">导入会替换当前所有数据，请先导出一份备用。</p>
+          </section>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="./app.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+          console.warn("Service worker registration failed:", error);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
